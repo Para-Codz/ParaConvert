@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ParaConvert — Smart Image Converter</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%236366f1'/><text y='54' x='50' font-size='52' text-anchor='middle' font-family='system-ui' font-weight='900' fill='white'>P</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+  /* ============================================================
+     DESIGN TOKENS — light & dark
+  ============================================================ */
+  :root {
+    --font: 'Inter', system-ui, -apple-system, sans-serif;
+
+    /* surfaces */
+    --bg:          #f4f5fb;
+    --bg-2:        #ffffff;
+    --bg-glass:    rgba(255,255,255,0.72);
+    --bg-glass-2:  rgba(255,255,255,0.45);
+    --bg-hover:    #f0f1f9;
+    --bg-input:    #f7f8ff;
+
+    /* borders */
+    --border:      rgba(99,102,241,0.13);
+    --border-2:    rgba(99,102,241,0.22);
+    --border-dash: #c7d2fe;
+
+    /* text */
+    --txt-1:  #0f0f1c;
+    --txt-2:  #4b5270;
+    --txt-3:  #8b92b2;
+
+    /* accent — indigo/violet */
+    --a:       #6366f1;
+    --a-2:     #4f46e5;
+    --a-3:     #818cf8;
+    --a-light: rgba(99,102,241,0.10);
+    --a-glow:  rgba(99,102,241,0.25);
+
+    /* semantic */
+    --green:       #10b981;
+    --green-light: rgba(16,185,129,0.12);
+    --red:         #ef4444;
+    --red-light:   rgba(239,68,68,0.10);
+    --amber:       #f59e0b;
+    --amber-light: rgba(245,158,11,0.12);
+
+    /* shadows */
+    --shadow-xs: 0 1px 3px rgba(0,0,0,0.05);
+    --shadow-sm: 0 2px 8px rgba(0,0,0,0.07);
+    --shadow-md: 0 8px 28px rgba(99,102,241,0.10), 0 2px 8px rgba(0,0,0,0.06);
+    --shadow-lg: 0 20px 60px rgba(99,102,241,0.15), 0 4px 16px rgba(0,0,0,0.08);
+    --shadow-xl: 0 30px 80px rgba(99,102,241,0.18), 0 8px 32px rgba(0,0,0,0.10);
+    --shadow-btn: 0 4px 18px rgba(99,102,241,0.38);
+
+    /* radii */
+    --r-sm: 8px;
+    --r-md: 14px;
+    --r-lg: 20px;
+    --r-xl: 28px;
+    --r-2xl: 36px;
+
+    /* motion */
+    --ease: cubic-bezier(0.4,0,0.2,1);
+    --spring: cubic-bezier(0.34,1.56,0.64,1);
+    --dur: 0.22s;
+    --dur-md: 0.36s;
+  }
+
+  [data-theme="dark"] {
+    --bg:         #08081a;
+    --bg-2:       #10102a;
+    --bg-glass:   rgba(16,16,40,0.80);
+    --bg-glass-2: rgba(16,16,40,0.55);
+    --bg-hover:   #18183a;
+    --bg-input:   #13132e;
+
+    --border:     rgba(129,140,248,0.14);
+    --border-2:   rgba(129,140,248,0.26);
+    --border-dash:#3a3a7a;
+
+    --txt-1: #eeeeff;
+    --txt-2: #9ba4cc;
+    --txt-3: #5a6080;
+
+    --a:       #818cf8;
+    --a-2:     #6366f1;
+    --a-3:     #a5b4fc;
+    --a-light: rgba(129,140,248,0.12);
+    --a-glow:  rgba(129,140,248,0.28);
+
+    --green:       #34d399;
+    --green-light: rgba(52,211,153,0.12);
+    --red:         #f87171;
+    --red-light:   rgba(248,113,113,0.10);
+
+    --shadow-sm: 0 2px 8px rgba(0,0,0,0.35);
+    --shadow-md: 0 8px 28px rgba(0,0,0,0.40);
+    --shadow-lg: 0 20px 60px rgba(0,0,0,0.50);
+    --shadow-xl: 0 30px 80px rgba(0,0,0,0.60);
+    --shadow-btn: 0 4px 22px rgba(129,140,248,0.42);
+  }
+
+  /* ============================================================
+     RESET & BASE
+  ============================================================ */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--txt-1);
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition: background var(--dur-md) var(--ease), color var(--dur-md) var(--ease);
+  }
+
+  button { font-family: var(--font); cursor: pointer; border: none; outline: none; }
+  input  { font-family: var(--font); outline: none; }
+  a { text-decoration: none; }
+
+  ::selection { background: var(--a-light); color: var(--a); }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--a); }
+
+  /* ============================================================
+     ANIMATED MESH BACKGROUND
+  ============================================================ */
+  .mesh-bg {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+  }
+  .mesh-bg::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 10% 10%, rgba(99,102,241,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 60% at 90% 90%, rgba(139,92,246,0.10) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 50% 50%, rgba(6,182,212,0.06) 0%, transparent 60%);
+    animation: meshShift 18s ease-in-out infinite alternate;
+  }
+  .mesh-bg::after {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      radial-gradient(circle at 1px 1px, var(--border) 1px, transparent 0);
+    background-size: 36px 36px;
+    opacity: 0.6;
+  }
+  @keyframes meshShift {
+    0%   { transform: scale(1) rotate(0deg); }
+    100% { transform: scale(1.06) rotate(2deg); }
+  }
+
+  /* ============================================================
+     LAYOUT
+  ============================================================ */
+  .page { position: relative; z-index: 1; }
+
+  .container {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* ============================================================
+     NAVBAR
+  ============================================================ */
+  .navbar {
+    position: sticky; top: 0; z-index: 100;
+    backdrop-filter: blur(20px) saturate(1.6);
+    -webkit-backdrop-filter: blur(20px) saturate(1.6);
+    background: var(--bg-glass);
+    border-bottom: 1px solid var(--border);
+    transition: background var(--dur-md) var(--ease), border-color var(--dur-md) var(--ease);
+  }
+  .navbar-inner {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 64px;
+  }
+
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-logo {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--a), #8b5cf6);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: var(--shadow-btn);
+    transition: transform var(--dur) var(--spring);
+  }
+  .brand:hover .brand-logo { transform: rotate(-8deg) scale(1.1); }
+  .brand-logo svg { width: 20px; height: 20px; fill: #fff; }
+  .brand-name {
+    font-size: 1.15rem; font-weight: 800;
+    letter-spacing: -0.03em; color: var(--txt-1);
+  }
+  .brand-name span { color: var(--a); }
+
+  .nav-right { display: flex; align-items: center; gap: 10px; }
+
+  .nav-badge {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--a-light);
+    border: 1px solid var(--border-2);
+    color: var(--a);
+    font-size: 0.72rem; font-weight: 700;
+    padding: 4px 12px; border-radius: 99px;
+    letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .nav-badge-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--green);
+    animation: blink 2.4s ease-in-out infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.35} }
+
+  .icon-btn {
+    width: 40px; height: 40px;
+    background: var(--bg-glass-2);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--txt-2);
+    transition: all var(--dur) var(--ease);
+  }
+  .icon-btn:hover {
+    background: var(--a-light);
+    border-color: var(--border-2);
+    color: var(--a);
+    transform: scale(1.08);
+  }
+  .icon-btn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ============================================================
+     HERO
+  ============================================================ */
+  .hero {
+    text-align: center;
+    padding: 72px 24px 60px;
+  }
+  .hero-kicker {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--a-light);
+    border: 1px solid var(--border-2);
+    color: var(--a);
+    font-size: 0.73rem; font-weight: 700;
+    padding: 6px 16px; border-radius: 99px;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    margin-bottom: 28px;
+    animation: fadeUp 0.6s var(--ease) both;
+  }
+  .hero-kicker svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+
+  .hero-title {
+    font-size: clamp(2.4rem, 5.5vw, 4rem);
+    font-weight: 900;
+    letter-spacing: -0.05em;
+    line-height: 1.08;
+    margin-bottom: 20px;
+    animation: fadeUp 0.6s 0.08s var(--ease) both;
+  }
+  .hero-title .grad {
+    background: linear-gradient(135deg, var(--a) 0%, #8b5cf6 45%, #06b6d4 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    display: inline-block;
+  }
+
+  .hero-sub {
+    font-size: 1.08rem; color: var(--txt-2);
+    max-width: 500px; margin: 0 auto 36px;
+    font-weight: 400; line-height: 1.65;
+    animation: fadeUp 0.6s 0.14s var(--ease) both;
+  }
+
+  .hero-pills {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+    animation: fadeUp 0.6s 0.20s var(--ease) both;
+  }
+  .pill {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--bg-glass);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 7px 16px;
+    font-size: 0.82rem; font-weight: 500; color: var(--txt-2);
+    transition: all var(--dur) var(--ease);
+  }
+  .pill:hover { border-color: var(--a); color: var(--a); transform: translateY(-2px); }
+  .pill-icon { font-size: 14px; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ============================================================
+     MAIN CONVERTER CARD
+  ============================================================ */
+  .converter-wrap {
+    animation: fadeUp 0.7s 0.25s var(--ease) both;
+    margin-bottom: 80px;
+  }
+
+  .converter-card {
+    background: var(--bg-glass);
+    backdrop-filter: blur(24px) saturate(1.5);
+    -webkit-backdrop-filter: blur(24px) saturate(1.5);
+    border: 1px solid var(--border-2);
+    border-radius: var(--r-2xl);
+    box-shadow: var(--shadow-xl);
+    overflow: hidden;
+    transition: box-shadow var(--dur-md) var(--ease);
+  }
+
+  /* ── Card Header ── */
+  .card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 24px 32px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap; gap: 16px;
+  }
+  .card-title-row { display: flex; align-items: center; gap: 10px; }
+  .card-title-icon {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg, var(--a), #8b5cf6);
+    border-radius: var(--r-sm);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: var(--shadow-btn);
+    flex-shrink: 0;
+  }
+  .card-title-icon svg { width: 20px; height: 20px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .card-title {
+    font-size: 1rem; font-weight: 700; color: var(--txt-1);
+    letter-spacing: -0.02em;
+  }
+  .card-subtitle { font-size: 0.78rem; color: var(--txt-3); margin-top: 1px; }
+
+  /* ── Conversion Mode Toggle ── */
+  .mode-toggle-wrap {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .mode-label {
+    font-size: 0.82rem; font-weight: 600;
+    transition: color var(--dur) var(--ease);
+  }
+  .mode-label.active { color: var(--a); }
+  .mode-label.inactive { color: var(--txt-3); }
+
+  /* Custom toggle switch */
+  .toggle-pill {
+    position: relative;
+    width: 64px; height: 34px;
+    background: linear-gradient(135deg, var(--a), #8b5cf6);
+    border-radius: 99px;
+    cursor: pointer;
+    box-shadow: 0 2px 12px var(--a-glow);
+    transition: all var(--dur-md) var(--ease);
+    flex-shrink: 0;
+    display: flex; align-items: center;
+    padding: 4px;
+  }
+  .toggle-pill:hover { box-shadow: 0 4px 20px var(--a-glow); transform: scale(1.04); }
+  .toggle-pill:active { transform: scale(0.97); }
+  #modeCheckbox { display: none; }
+  .toggle-thumb {
+    width: 26px; height: 26px;
+    background: #fff;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    transition: transform var(--dur-md) var(--spring);
+    flex-shrink: 0;
+  }
+  .toggle-thumb svg { width: 13px; height: 13px; stroke: var(--a); fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; transition: transform var(--dur) var(--ease); }
+  #modeCheckbox:checked ~ .toggle-thumb { transform: translateX(30px); }
+  #modeCheckbox:checked ~ .toggle-thumb svg { transform: scaleX(-1); }
+
+  .mode-display {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--a-light);
+    border: 1px solid var(--border-2);
+    border-radius: var(--r-sm);
+    padding: 6px 14px;
+    font-size: 0.82rem; font-weight: 700;
+    color: var(--a); letter-spacing: 0.01em;
+    transition: all var(--dur) var(--ease);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .mode-display:hover { background: var(--a-glow); }
+  .mode-display svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; animation: arrowBounce 2s ease-in-out infinite; }
+  @keyframes arrowBounce { 0%,100%{transform:translateX(0)} 50%{transform:translateX(3px)} }
+
+  /* ── Upload Zone ── */
+  .upload-section { padding: 32px; }
+
+  .drop-zone {
+    position: relative;
+    border: 2px dashed var(--border-dash);
+    border-radius: var(--r-xl);
+    padding: 52px 32px;
+    text-align: center;
+    cursor: pointer;
+    transition: all var(--dur-md) var(--ease);
+    background: var(--bg-input);
+    overflow: hidden;
+  }
+  .drop-zone::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, var(--a-glow) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity var(--dur-md) var(--ease);
+    pointer-events: none;
+  }
+  .drop-zone:hover::before, .drop-zone.drag-active::before { opacity: 1; }
+  .drop-zone:hover, .drop-zone.drag-active {
+    border-color: var(--a);
+    border-style: solid;
+    background: var(--a-light);
+    transform: translateY(-2px);
+    box-shadow: 0 0 0 4px var(--a-glow), var(--shadow-md);
+  }
+  .drop-zone.drag-active { animation: dropPulse 0.8s ease infinite alternate; }
+  @keyframes dropPulse {
+    from { box-shadow: 0 0 0 4px var(--a-glow); }
+    to   { box-shadow: 0 0 0 10px transparent; }
+  }
+
+  .drop-icon-ring {
+    width: 80px; height: 80px;
+    margin: 0 auto 20px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--a), #8b5cf6);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 8px 32px var(--a-glow);
+    transition: transform var(--dur-md) var(--spring);
+    position: relative;
+  }
+  .drop-icon-ring::after {
+    content: '';
+    position: absolute; inset: -6px;
+    border-radius: 50%;
+    border: 2px solid var(--border-2);
+    animation: ringPulse 3s ease-in-out infinite;
+  }
+  @keyframes ringPulse { 0%,100%{transform:scale(1);opacity:0.6} 50%{transform:scale(1.12);opacity:0.2} }
+  .drop-zone:hover .drop-icon-ring { transform: scale(1.1) translateY(-4px); }
+  .drop-icon-ring svg { width: 34px; height: 34px; stroke: #fff; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  .drop-title {
+    font-size: 1.12rem; font-weight: 700; color: var(--txt-1);
+    margin-bottom: 8px; letter-spacing: -0.02em;
+  }
+  .drop-sub { font-size: 0.88rem; color: var(--txt-2); margin-bottom: 24px; line-height: 1.55; }
+  .drop-sub strong { color: var(--a); font-weight: 600; }
+
+  .drop-actions { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+
+  .btn-upload {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: linear-gradient(135deg, var(--a), #8b5cf6);
+    color: #fff; border: none;
+    padding: 12px 28px; border-radius: 99px;
+    font-size: 0.9rem; font-weight: 700;
+    box-shadow: var(--shadow-btn);
+    transition: all var(--dur) var(--spring);
+    letter-spacing: -0.01em;
+  }
+  .btn-upload:hover { transform: translateY(-2px) scale(1.04); box-shadow: 0 10px 32px var(--a-glow); }
+  .btn-upload:active { transform: scale(0.96); }
+  .btn-upload svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+
+  .drop-hint {
+    margin-top: 18px; font-size: 0.75rem; color: var(--txt-3);
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .drop-hint svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  #fileInput { display: none; }
+
+  /* ── Background Color Picker (PNG→JPG only) ── */
+  .bg-picker-bar {
+    display: none;
+    align-items: center; justify-content: space-between;
+    gap: 14px; flex-wrap: wrap;
+    background: var(--amber-light);
+    border: 1px solid rgba(245,158,11,0.30);
+    border-radius: var(--r-md);
+    padding: 14px 20px;
+    margin-top: 16px;
+    animation: fadeIn 0.3s var(--ease);
+  }
+  .bg-picker-bar.show { display: flex; }
+  .bg-picker-info { display: flex; align-items: center; gap: 9px; }
+  .bg-picker-info svg { width: 16px; height: 16px; stroke: var(--amber); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .bg-picker-text { font-size: 0.82rem; color: var(--txt-2); font-weight: 500; }
+  .bg-picker-text strong { color: var(--amber); }
+  .bg-picker-controls { display: flex; align-items: center; gap: 8px; }
+  .bg-presets { display: flex; gap: 6px; }
+  .bg-preset {
+    width: 26px; height: 26px; border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer; transition: all var(--dur) var(--ease);
+    flex-shrink: 0;
+  }
+  .bg-preset:hover, .bg-preset.active { border-color: var(--a); transform: scale(1.18); box-shadow: 0 0 0 3px var(--a-glow); }
+  .color-input-wrap { position: relative; }
+  .color-input-wrap input[type="color"] {
+    width: 36px; height: 36px;
+    border-radius: var(--r-sm); border: 2px solid var(--border-2);
+    background: none; cursor: pointer; padding: 2px;
+    transition: border-color var(--dur) var(--ease);
+  }
+  .color-input-wrap input[type="color"]:hover { border-color: var(--a); }
+  .bg-label { font-size: 0.78rem; font-weight: 600; color: var(--txt-3); }
+
+  /* ── Toolbar ── */
+  .toolbar {
+    display: none;
+    align-items: center; justify-content: space-between;
+    padding: 16px 32px;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap; gap: 12px;
+    background: var(--bg-glass-2);
+  }
+  .toolbar.show { display: flex; }
+  .toolbar-left { display: flex; align-items: center; gap: 10px; }
+  .files-label { font-size: 0.85rem; font-weight: 600; color: var(--txt-2); }
+  .files-badge {
+    background: var(--a); color: #fff;
+    font-size: 0.72rem; font-weight: 800;
+    padding: 2px 9px; border-radius: 99px; min-width: 22px; text-align: center;
+  }
+  .toolbar-right { display: flex; align-items: center; gap: 8px; }
+
+  /* Generic buttons */
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 9px 18px; border-radius: var(--r-sm);
+    font-size: 0.83rem; font-weight: 700;
+    transition: all var(--dur) var(--ease);
+    letter-spacing: -0.01em; white-space: nowrap;
+    line-height: 1;
+  }
+  .btn svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .btn:active { transform: scale(0.96); }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--a), #8b5cf6);
+    color: #fff; box-shadow: var(--shadow-btn);
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 28px var(--a-glow); }
+  .btn-primary:disabled { opacity: 0.45; pointer-events: none; }
+
+  .btn-ghost {
+    background: var(--bg-glass);
+    border: 1px solid var(--border);
+    color: var(--txt-2);
+    backdrop-filter: blur(8px);
+  }
+  .btn-ghost:hover { border-color: var(--a); color: var(--a); background: var(--a-light); }
+
+  .btn-danger {
+    background: var(--red-light);
+    border: 1px solid rgba(239,68,68,0.2);
+    color: var(--red);
+  }
+  .btn-danger:hover { background: var(--red); color: #fff; border-color: var(--red); }
+
+  .btn-success {
+    background: var(--green-light);
+    border: 1px solid rgba(16,185,129,0.2);
+    color: var(--green);
+  }
+  .btn-success:hover { background: var(--green); color: #fff; border-color: var(--green); }
+
+  /* ── Progress Bar ── */
+  .batch-bar {
+    display: none;
+    padding: 0 32px 20px;
+  }
+  .batch-bar.show { display: block; }
+  .batch-bar-inner {
+    background: var(--bg-hover);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    padding: 14px 18px;
+  }
+  .batch-bar-header {
+    display: flex; justify-content: space-between;
+    font-size: 0.8rem; font-weight: 600; margin-bottom: 10px;
+  }
+  .batch-bar-label { color: var(--txt-2); }
+  .batch-bar-count { color: var(--a); }
+  .bar-track {
+    height: 5px; background: var(--border);
+    border-radius: 99px; overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--a), #8b5cf6);
+    border-radius: 99px;
+    width: 0%;
+    transition: width 0.4s var(--ease);
+  }
+
+  /* ── Image Grid ── */
+  .grid-section { padding: 0 32px 32px; }
+  .images-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 18px;
+  }
+
+  /* ── Image Card ── */
+  .img-card {
+    background: var(--bg-glass);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    transition: all var(--dur-md) var(--ease);
+    animation: cardPop 0.45s var(--spring) both;
+    position: relative;
+    /* reorder */
+    cursor: grab;
+    user-select: none;
+  }
+  .img-card:active { cursor: grabbing; }
+  @keyframes cardPop {
+    from { opacity: 0; transform: scale(0.88) translateY(20px); }
+    to   { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .img-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); border-color: var(--border-2); }
+  .img-card.is-dragging { opacity: 0.45; transform: scale(0.96); box-shadow: var(--shadow-xl); }
+  .img-card.drag-over-target { border: 2px dashed var(--a); background: var(--a-light); }
+
+  /* Remove button */
+  .card-del {
+    position: absolute; top: 10px; right: 10px; z-index: 10;
+    width: 28px; height: 28px;
+    background: rgba(239,68,68,0.88);
+    border-radius: var(--r-sm);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; opacity: 0;
+    transition: all var(--dur) var(--ease);
+  }
+  .card-del svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .img-card:hover .card-del { opacity: 1; }
+  .card-del:hover { transform: scale(1.15); background: var(--red); }
+
+  /* Drag handle */
+  .card-drag {
+    position: absolute; top: 10px; left: 10px; z-index: 10;
+    width: 28px; height: 28px;
+    background: rgba(0,0,0,0.4);
+    border-radius: var(--r-sm);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; opacity: 0;
+    transition: opacity var(--dur) var(--ease);
+    cursor: grab; font-size: 13px;
+  }
+  .img-card:hover .card-drag { opacity: 1; }
+
+  /* Preview */
+  .card-preview {
+    position: relative;
+    height: 180px;
+    background: repeating-conic-gradient(var(--bg-hover) 0% 25%, transparent 0% 50%) 0 0 / 14px 14px;
+    overflow: hidden;
+  }
+  .card-preview img {
+    width: 100%; height: 100%;
+    object-fit: contain; display: block;
+    transition: transform var(--dur-md) var(--ease);
+  }
+  .img-card:hover .card-preview img { transform: scale(1.04); }
+  .card-preview-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to bottom, transparent 55%, rgba(0,0,0,0.42) 100%);
+    pointer-events: none;
+  }
+
+  /* Loading overlay */
+  .card-loader {
+    position: absolute; inset: 0;
+    background: rgba(99,102,241,0.90);
+    backdrop-filter: blur(4px);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 10px;
+    opacity: 0; pointer-events: none;
+    transition: opacity var(--dur-md) var(--ease);
+  }
+  .card-loader.on { opacity: 1; pointer-events: all; }
+  .loader-ring {
+    width: 40px; height: 40px;
+    border: 3px solid rgba(255,255,255,0.25);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loader-text { color: #fff; font-size: 0.8rem; font-weight: 600; }
+
+  /* Success overlay */
+  .card-success-ov {
+    position: absolute; inset: 0;
+    background: rgba(16,185,129,0.88);
+    backdrop-filter: blur(4px);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 8px;
+    opacity: 0; pointer-events: none;
+    transition: opacity var(--dur) var(--ease);
+  }
+  .card-success-ov.on { opacity: 1; animation: successFlash 0.5s var(--spring); }
+  @keyframes successFlash { from{transform:scale(0.85)} to{transform:scale(1)} }
+  .check-circle {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: #fff;
+    display: flex; align-items: center; justify-content: center;
+    animation: checkBounce 0.5s 0.05s var(--spring) both;
+  }
+  @keyframes checkBounce { from{transform:scale(0)} to{transform:scale(1)} }
+  .check-circle svg { width: 26px; height: 26px; stroke: var(--green); fill: none; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+  .success-txt { color: #fff; font-size: 0.88rem; font-weight: 700; }
+
+  /* Card body */
+  .card-body { padding: 14px 16px 16px; }
+
+  .name-row { display: flex; align-items: center; gap: 7px; margin-bottom: 12px; }
+  .name-field {
+    flex: 1; min-width: 0;
+    background: transparent;
+    border: 1.5px solid transparent;
+    border-radius: 6px;
+    color: var(--txt-1);
+    font-size: 0.85rem; font-weight: 600;
+    padding: 4px 8px;
+    transition: all var(--dur) var(--ease);
+    width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    letter-spacing: -0.01em;
+  }
+  .name-field:focus { border-color: var(--a); background: var(--a-light); }
+  .fmt-tag {
+    background: var(--a-light); color: var(--a);
+    font-size: 0.67rem; font-weight: 800;
+    padding: 3px 8px; border-radius: 5px;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    white-space: nowrap; flex-shrink: 0;
+  }
+
+  .meta-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 7px; margin-bottom: 12px;
+  }
+  .meta-cell {
+    background: var(--bg-hover);
+    border-radius: var(--r-sm);
+    padding: 8px 10px;
+  }
+  .meta-k { font-size: 0.66rem; font-weight: 700; color: var(--txt-3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 3px; }
+  .meta-v { font-size: 0.82rem; font-weight: 700; color: var(--txt-1); }
+  .meta-v.green { color: var(--green); }
+  .meta-v.amber { color: var(--amber); }
+
+  .status-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 0.7rem; font-weight: 700;
+    padding: 3px 10px; border-radius: 99px;
+    text-transform: uppercase; letter-spacing: 0.05em;
+    margin-bottom: 12px;
+  }
+  .status-chip.idle    { background: var(--bg-hover); color: var(--txt-3); }
+  .status-chip.working { background: var(--a-light);  color: var(--a); }
+  .status-chip.done    { background: var(--green-light); color: var(--green); }
+  .status-chip.err     { background: var(--red-light); color: var(--red); }
+  .status-chip-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  .card-actions { display: flex; gap: 8px; }
+  .btn-card-convert {
+    flex: 1; padding: 10px 14px; border-radius: var(--r-sm);
+    background: linear-gradient(135deg, var(--a), #8b5cf6);
+    color: #fff; font-size: 0.82rem; font-weight: 700;
+    box-shadow: 0 3px 12px var(--a-glow);
+    transition: all var(--dur) var(--ease);
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    letter-spacing: -0.01em;
+  }
+  .btn-card-convert svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .btn-card-convert:hover { transform: translateY(-1px); box-shadow: 0 6px 22px var(--a-glow); }
+
+  .btn-card-dl {
+    flex: 1; padding: 10px 14px; border-radius: var(--r-sm);
+    background: var(--green-light);
+    border: 1px solid rgba(16,185,129,0.22);
+    color: var(--green); font-size: 0.82rem; font-weight: 700;
+    transition: all var(--dur) var(--ease);
+    display: none; align-items: center; justify-content: center; gap: 6px;
+    letter-spacing: -0.01em;
+  }
+  .btn-card-dl.show { display: flex; animation: fadeIn 0.3s var(--ease); }
+  .btn-card-dl svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .btn-card-dl:hover { background: var(--green); color: #fff; border-color: var(--green); transform: translateY(-1px); }
+
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+  /* ============================================================
+     EMPTY STATE
+  ============================================================ */
+  .empty-state {
+    display: none; text-align: center;
+    padding: 48px 24px 0; color: var(--txt-3);
+  }
+  .empty-state.show { display: block; }
+  .empty-icon { font-size: 42px; margin-bottom: 10px; opacity: 0.4; }
+  .empty-text { font-size: 0.9rem; font-weight: 500; }
+
+  /* ============================================================
+     TOAST
+  ============================================================ */
+  #toasts {
+    position: fixed; bottom: 24px; right: 24px;
+    z-index: 9999;
+    display: flex; flex-direction: column; gap: 8px;
+    pointer-events: none;
+  }
+  .toast {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--bg-glass);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--border-2);
+    border-radius: var(--r-md);
+    padding: 13px 18px;
+    font-size: 0.85rem; font-weight: 500;
+    color: var(--txt-1);
+    box-shadow: var(--shadow-lg);
+    min-width: 220px; max-width: 340px;
+    pointer-events: all;
+    animation: toastIn 0.4s var(--spring) both;
+  }
+  .toast.out { animation: toastOut 0.3s var(--ease) forwards; }
+  @keyframes toastIn { from{opacity:0;transform:translateX(48px) scale(0.88)} to{opacity:1;transform:none} }
+  @keyframes toastOut { from{opacity:1} to{opacity:0;transform:translateX(48px)} }
+  .toast-icon { font-size: 17px; flex-shrink: 0; }
+  .toast.t-success { border-left: 3px solid var(--green); }
+  .toast.t-error   { border-left: 3px solid var(--red); }
+  .toast.t-info    { border-left: 3px solid var(--a); }
+  .toast.t-warn    { border-left: 3px solid var(--amber); }
+
+  /* ============================================================
+     FOOTER
+  ============================================================ */
+  .footer {
+    text-align: center;
+    padding: 32px 24px 48px;
+    border-top: 1px solid var(--border);
+    color: var(--txt-3);
+    font-size: 0.8rem;
+  }
+  .footer a { color: var(--a); font-weight: 600; }
+  .footer-brand { color: var(--txt-2); font-weight: 700; }
+
+  /* ============================================================
+     RESPONSIVE
+  ============================================================ */
+  @media (max-width: 768px) {
+    .hero { padding: 52px 16px 44px; }
+    .card-header, .upload-section, .grid-section, .toolbar { padding-left: 18px; padding-right: 18px; }
+    .batch-bar { padding-left: 18px; padding-right: 18px; }
+    .mode-toggle-wrap { gap: 8px; }
+    .mode-display span { display: none; }
+    .hero-title { font-size: 2.2rem; }
+  }
+  @media (max-width: 560px) {
+    .images-grid { grid-template-columns: 1fr; }
+    .nav-badge { display: none; }
+    .toolbar-right { flex-wrap: wrap; }
+    .card-header { flex-direction: column; align-items: flex-start; }
+    .bg-picker-bar { flex-direction: column; align-items: flex-start; }
+  }
+  </style>
+</head>
+<body>
+
+<!-- ── Mesh background ── -->
+<div class="mesh-bg"></div>
+
+<!-- ── Hidden canvas ── -->
+<canvas id="cvs" style="display:none"></canvas>
+<input type="file" id="fileInput" accept=".png,.jpg,.jpeg" multiple />
+
+<!-- ── Toasts ── -->
+<div id="toasts"></div>
+
+<div class="page">
+
+  <!-- ════════════════════════════════
+       NAVBAR
+  ════════════════════════════════ -->
+  <header class="navbar">
+    <div class="container">
+      <div class="navbar-inner">
+        <div class="brand">
+          <div class="brand-logo">
+            <!-- Lightning bolt -->
+            <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </div>
+          <div class="brand-name">Para<span>Convert</span></div>
+        </div>
+
+        <div class="nav-right">
+          <div class="nav-badge">
+            <div class="nav-badge-dot"></div>
+            100% Private
+          </div>
+          <!-- Dark mode -->
+          <button class="icon-btn" id="themeBtn" title="Toggle dark mode" aria-label="Toggle theme">
+            <svg id="themeIcon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ════════════════════════════════
+       HERO
+  ════════════════════════════════ -->
+  <section class="hero">
+    <div class="hero-kicker">
+      <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Smart Image Converter
+    </div>
+    <h1 class="hero-title">
+      Convert <span class="grad">PNG ⇄ JPG</span><br/>Instantly
+    </h1>
+    <p class="hero-sub">
+      Convert PNG to JPG or JPG to PNG — right in your browser.
+      No uploads, no servers, no privacy risk.
+    </p>
+    <div class="hero-pills">
+      <div class="pill"><span class="pill-icon">🔒</span> No server upload</div>
+      <div class="pill"><span class="pill-icon">⚡</span> Canvas-powered</div>
+      <div class="pill"><span class="pill-icon">🖼️</span> Lossless PNG output</div>
+      <div class="pill"><span class="pill-icon">🔄</span> Bidirectional</div>
+      <div class="pill"><span class="pill-icon">📦</span> Batch ready</div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════
+       CONVERTER CARD
+  ════════════════════════════════ -->
+  <div class="container">
+    <div class="converter-wrap">
+      <div class="converter-card">
+
+        <!-- Card Header -->
+        <div class="card-header">
+          <div class="card-title-row">
+            <div class="card-title-icon">
+              <!-- Image icon -->
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            </div>
+            <div>
+              <div class="card-title">Image Converter</div>
+              <div class="card-subtitle">Drag, drop, convert — done.</div>
+            </div>
+          </div>
+
+          <!-- Mode Toggle -->
+          <div class="mode-toggle-wrap">
+            <span class="mode-label" id="labelPng">PNG</span>
+
+            <label class="toggle-pill" title="Switch conversion direction">
+              <input type="checkbox" id="modeCheckbox" />
+              <div class="toggle-thumb">
+                <!-- Switch arrows -->
+                <svg viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+              </div>
+            </label>
+
+            <span class="mode-label" id="labelJpg">JPG</span>
+
+            <div class="mode-display" id="modeDisplay" title="Click to switch mode">
+              <svg viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+              <span id="modeText">PNG → JPG</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Upload Section -->
+        <div class="upload-section">
+          <div class="drop-zone" id="dropZone">
+            <div class="drop-icon-ring">
+              <!-- Upload cloud icon -->
+              <svg viewBox="0 0 24 24"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+            </div>
+            <div class="drop-title">Drop your images here</div>
+            <div class="drop-sub">
+              Accepts <strong id="acceptHint">PNG</strong> files · Multiple at once<br/>
+              Your files never leave this browser tab
+            </div>
+            <div class="drop-actions">
+              <button class="btn-upload" id="uploadBtn">
+                <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                Browse Files
+              </button>
+            </div>
+            <div class="drop-hint">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              PNG → JPG: sets white background &nbsp;·&nbsp; JPG → PNG: keeps transparency
+            </div>
+          </div>
+
+          <!-- BG Color Picker (PNG → JPG) -->
+          <div class="bg-picker-bar" id="bgPickerBar">
+            <div class="bg-picker-info">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <div class="bg-picker-text">
+                <strong>PNG → JPG:</strong> JPG has no transparency. Choose a background fill color.
+              </div>
+            </div>
+            <div class="bg-picker-controls">
+              <span class="bg-label">Fill:</span>
+              <div class="bg-presets">
+                <div class="bg-preset active" style="background:#ffffff" data-color="#ffffff" title="White"></div>
+                <div class="bg-preset" style="background:#000000" data-color="#000000" title="Black"></div>
+                <div class="bg-preset" style="background:#f3f4f6" data-color="#f3f4f6" title="Light Gray"></div>
+                <div class="bg-preset" style="background:#1e1b4b" data-color="#1e1b4b" title="Indigo Dark"></div>
+              </div>
+              <div class="color-input-wrap">
+                <input type="color" id="bgColorPicker" value="#ffffff" title="Custom color" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Batch Progress Bar -->
+        <div class="batch-bar" id="batchBar">
+          <div class="batch-bar-inner">
+            <div class="batch-bar-header">
+              <span class="batch-bar-label">⚡ Converting batch…</span>
+              <span class="batch-bar-count" id="batchCountLbl">0 / 0</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" id="barFill"></div></div>
+          </div>
+        </div>
+
+        <!-- Toolbar -->
+        <div class="toolbar" id="toolbar">
+          <div class="toolbar-left">
+            <span class="files-label">Files</span>
+            <span class="files-badge" id="filesBadge">0</span>
+          </div>
+          <div class="toolbar-right">
+            <button class="btn btn-primary" id="convertAllBtn">
+              <svg viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+              Convert All
+            </button>
+            <button class="btn btn-success" id="dlAllBtn" style="display:none">
+              <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Download All
+            </button>
+            <button class="btn btn-danger" id="clearAllBtn">
+              <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+              Clear All
+            </button>
+          </div>
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state" id="emptyState">
+          <div class="empty-icon">🗂️</div>
+          <div class="empty-text">No images yet — upload some above!</div>
+        </div>
+
+        <!-- Image Grid -->
+        <div class="grid-section">
+          <div class="images-grid" id="imagesGrid"></div>
+        </div>
+
+      </div><!-- /converter-card -->
+    </div><!-- /converter-wrap -->
+  </div><!-- /container -->
+
+  <!-- ════════════════════════════════
+       FOOTER
+  ════════════════════════════════ -->
+  <footer class="footer">
+    <p>Made with ❤️ by <span class="footer-brand">ParaConvert</span> &nbsp;·&nbsp;
+    All conversions happen locally &nbsp;·&nbsp;
+    <a href="#">Privacy first</a></p>
+  </footer>
+
+</div><!-- /page -->
+
+<!-- ════════════════════════════════════════════════════════════
+     JAVASCRIPT — Full Application Logic
+════════════════════════════════════════════════════════════ -->
+<script>
+/* ============================================================
+   PARACONVERT v2 — Smart PNG ⇄ JPG Converter
+   100% client-side · Canvas API · No frameworks
+============================================================ */
+
+/* ── State ─────────────────────────────────────── */
+const S = {
+  mode: 'png2jpg',     // 'png2jpg' | 'jpg2png'
+  images: [],          // array of image objects
+  bgColor: '#ffffff',  // fill for PNG→JPG
+  dragSrc: null        // id of card being dragged for reorder
+};
+
+/* ── DOM ────────────────────────────────────────── */
+const $ = id => document.getElementById(id);
+const cvs         = $('cvs');
+const ctx         = cvs.getContext('2d');
+const fileInput   = $('fileInput');
+const dropZone    = $('dropZone');
+const uploadBtn   = $('uploadBtn');
+const modeChk     = $('modeCheckbox');
+const modeText    = $('modeText');
+const modeDisplay = $('modeDisplay');
+const labelPng    = $('labelPng');
+const labelJpg    = $('labelJpg');
+const acceptHint  = $('acceptHint');
+const bgPickerBar = $('bgPickerBar');
+const bgColorPkr  = $('bgColorPicker');
+const toolbar     = $('toolbar');
+const filesBadge  = $('filesBadge');
+const convertAllBtn = $('convertAllBtn');
+const dlAllBtn    = $('dlAllBtn');
+const clearAllBtn = $('clearAllBtn');
+const batchBar    = $('batchBar');
+const barFill     = $('barFill');
+const batchCountLbl = $('batchCountLbl');
+const imagesGrid  = $('imagesGrid');
+const emptyState  = $('emptyState');
+
+/* ── Theme ──────────────────────────────────────── */
+const savedTheme = localStorage.getItem('pc-theme') || 'light';
+setTheme(savedTheme);
+
+function setTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  localStorage.setItem('pc-theme', t);
+  const icon = $('themeIcon');
+  if (t === 'dark') {
+    // Sun icon
+    icon.innerHTML = `<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>`;
+  } else {
+    // Moon icon
+    icon.innerHTML = `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>`;
+  }
+}
+$('themeBtn').addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme');
+  setTheme(cur === 'dark' ? 'light' : 'dark');
+  toast(cur === 'dark' ? '☀️ Light mode on' : '🌙 Dark mode on', 'info');
+});
+
+/* ── Mode toggle ────────────────────────────────── */
+function applyMode() {
+  const isPng2Jpg = S.mode === 'png2jpg';
+  modeText.textContent = isPng2Jpg ? 'PNG → JPG' : 'JPG → PNG';
+  labelPng.className   = 'mode-label ' + (isPng2Jpg  ? 'active' : 'inactive');
+  labelJpg.className   = 'mode-label ' + (!isPng2Jpg ? 'active' : 'inactive');
+  // checkbox: unchecked = png2jpg (left = PNG active), checked = jpg2png
+  modeChk.checked = !isPng2Jpg;
+  acceptHint.textContent  = isPng2Jpg ? 'PNG' : 'JPG / JPEG';
+  fileInput.accept        = isPng2Jpg ? '.png' : '.jpg,.jpeg';
+  // bg picker only for png→jpg
+  bgPickerBar.classList.toggle('show', isPng2Jpg);
+  // Clear existing images when mode changes (different format accepted)
+  if (S.images.length > 0) {
+    clearAll(false);
+    toast('🔄 Mode switched — please re-upload your images', 'info');
+  }
+}
+
+modeChk.addEventListener('change', () => {
+  S.mode = modeChk.checked ? 'jpg2png' : 'png2jpg';
+  applyMode();
+});
+modeDisplay.addEventListener('click', () => {
+  S.mode = S.mode === 'png2jpg' ? 'jpg2png' : 'png2jpg';
+  applyMode();
+});
+
+// Init
+applyMode();
+
+/* ── Background color ───────────────────────────── */
+document.querySelectorAll('.bg-preset').forEach(el => {
+  el.addEventListener('click', () => {
+    document.querySelectorAll('.bg-preset').forEach(e => e.classList.remove('active'));
+    el.classList.add('active');
+    S.bgColor = el.dataset.color;
+    bgColorPkr.value = S.bgColor;
+  });
+});
+bgColorPkr.addEventListener('input', () => {
+  S.bgColor = bgColorPkr.value;
+  document.querySelectorAll('.bg-preset').forEach(e => e.classList.remove('active'));
+});
+
+/* ── File upload triggers ───────────────────────── */
+uploadBtn.addEventListener('click', e => { e.stopPropagation(); fileInput.click(); });
+dropZone.addEventListener('click',  () => fileInput.click());
+fileInput.addEventListener('change', e => { handleFiles(e.target.files); fileInput.value = ''; });
+
+/* ── Drag & Drop ────────────────────────────────── */
+['dragenter','dragover'].forEach(ev => {
+  dropZone.addEventListener(ev, e => { e.preventDefault(); dropZone.classList.add('drag-active'); });
+});
+['dragleave','dragend'].forEach(ev => {
+  dropZone.addEventListener(ev, e => {
+    if (!dropZone.contains(e.relatedTarget)) dropZone.classList.remove('drag-active');
+  });
+});
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('drag-active');
+  handleFiles(e.dataTransfer.files);
+});
+
+// Prevent browser default drop on whole page
+['dragover','drop'].forEach(ev => document.addEventListener(ev, e => e.preventDefault()));
+
+/* ── Clipboard paste ────────────────────────────── */
+document.addEventListener('paste', e => {
+  const items = [...(e.clipboardData?.items || [])];
+  const files = items.filter(i => i.kind === 'file').map(i => i.getAsFile()).filter(Boolean);
+  if (files.length) { handleFiles(files); toast('📋 Pasted from clipboard', 'info'); }
+});
+
+/* ── File validation ────────────────────────────── */
+function handleFiles(list) {
+  const isPng2Jpg = S.mode === 'png2jpg';
+  const allowed   = isPng2Jpg ? /image\/png/i : /image\/jpe?g/i;
+  const label     = isPng2Jpg ? 'PNG' : 'JPG/JPEG';
+  const MAX       = 80 * 1024 * 1024; // 80 MB
+  let added = 0, skipped = 0;
+
+  Array.from(list).forEach(f => {
+    if (!allowed.test(f.type)) { skipped++; return; }
+    if (f.size > MAX) { toast(`⚠️ "${f.name}" exceeds 80 MB`, 'warn'); skipped++; return; }
+    if (S.images.some(i => i.name === f.name && i.rawSize === f.size)) {
+      toast(`ℹ️ "${f.name}" already added`, 'info'); return;
+    }
+    addImage(f); added++;
+  });
+
+  if (!added && skipped) toast(`❌ Only ${label} files accepted in this mode`, 'error');
+  else if (added)        toast(`✅ ${added} image${added > 1 ? 's' : ''} added`, 'success');
+}
+
+/* ── Add image to state & DOM ───────────────────── */
+function addImage(file) {
+  const id  = 'pc-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+  const ext = S.mode === 'png2jpg' ? 'jpg' : 'png';
+  const reader = new FileReader();
+
+  reader.onload = e => {
+    const obj = {
+      id, file,
+      src:     e.target.result,
+      name:    file.name.replace(/\.(png|jpe?g)$/i, ''),
+      rawSize: file.size,
+      outSize: null,
+      outBlob: null,
+      w: null, h: null,
+      status: 'idle'     // idle | working | done | err
+    };
+    S.images.push(obj);
+
+    // Get dimensions
+    const tmpImg = new Image();
+    tmpImg.onload = () => {
+      obj.w = tmpImg.naturalWidth;
+      obj.h = tmpImg.naturalHeight;
+      const el = document.querySelector(`[data-pcid="${id}"] .dim-val`);
+      if (el) el.textContent = `${obj.w} × ${obj.h}`;
+    };
+    tmpImg.src = e.target.result;
+
+    renderCard(obj, ext);
+    refreshUI();
+  };
+  reader.readAsDataURL(file);
+}
+
+/* ── Render card ────────────────────────────────── */
+function renderCard(obj, ext) {
+  const card = document.createElement('div');
+  card.className = 'img-card';
+  card.setAttribute('data-pcid', obj.id);
+  card.setAttribute('draggable', 'true');
+  card.innerHTML = `
+    <div class="card-drag" title="Drag to reorder">⠿</div>
+    <button class="card-del" data-id="${obj.id}" title="Remove">
+      <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+
+    <div class="card-preview">
+      <img src="${obj.src}" alt="${esc(obj.name)}" loading="lazy" />
+      <div class="card-preview-overlay"></div>
+      <div class="card-loader" id="ldr-${obj.id}">
+        <div class="loader-ring"></div>
+        <div class="loader-text">Converting…</div>
+      </div>
+      <div class="card-success-ov" id="sov-${obj.id}">
+        <div class="check-circle">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div class="success-txt">Done!</div>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <div class="name-row">
+        <input class="name-field" type="text" value="${esc(obj.name)}" data-id="${obj.id}" />
+        <span class="fmt-tag">.${ext}</span>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-cell"><div class="meta-k">Original</div><div class="meta-v">${fmtBytes(obj.rawSize)}</div></div>
+        <div class="meta-cell"><div class="meta-k">Output</div><div class="meta-v" id="out-${obj.id}">—</div></div>
+        <div class="meta-cell"><div class="meta-k">Dimensions</div><div class="meta-v dim-val">—</div></div>
+        <div class="meta-cell"><div class="meta-k">Format</div><div class="meta-v">${S.mode === 'png2jpg' ? 'PNG → JPG' : 'JPG → PNG'}</div></div>
+      </div>
+      <div class="status-chip idle" id="chip-${obj.id}">
+        <div class="status-chip-dot"></div> Pending
+      </div>
+      <div class="card-actions">
+        <button class="btn-card-convert" id="cvt-${obj.id}" data-id="${obj.id}">
+          <svg viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          Convert
+        </button>
+        <button class="btn-card-dl" id="dl-${obj.id}" data-id="${obj.id}">
+          <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download
+        </button>
+      </div>
+    </div>
+  `;
+
+  imagesGrid.appendChild(card);
+
+  // Name edit
+  card.querySelector('.name-field').addEventListener('input', e => {
+    const o = getObj(e.target.dataset.id);
+    if (o) o.name = e.target.value.trim() || o.name;
+  });
+  // Convert
+  card.querySelector('.btn-card-convert').addEventListener('click', e => convertOne(e.currentTarget.dataset.id));
+  // Download
+  card.querySelector('.btn-card-dl').addEventListener('click', e => dlOne(e.currentTarget.dataset.id));
+  // Remove
+  card.querySelector('.card-del').addEventListener('click', e => { e.stopPropagation(); removeCard(e.currentTarget.dataset.id); });
+
+  // Drag reorder
+  setupDrag(card, obj.id);
+}
+
+/* ── Drag reorder ───────────────────────────────── */
+function setupDrag(card, id) {
+  card.addEventListener('dragstart', e => {
+    S.dragSrc = id;
+    card.classList.add('is-dragging');
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', id);
+  });
+  card.addEventListener('dragend', () => {
+    card.classList.remove('is-dragging');
+    document.querySelectorAll('.img-card').forEach(c => c.classList.remove('drag-over-target'));
+  });
+  card.addEventListener('dragover', e => {
+    e.preventDefault(); e.dataTransfer.dropEffect = 'move';
+    document.querySelectorAll('.img-card').forEach(c => c.classList.remove('drag-over-target'));
+    if (!card.classList.contains('is-dragging')) card.classList.add('drag-over-target');
+  });
+  card.addEventListener('drop', e => {
+    e.preventDefault();
+    card.classList.remove('drag-over-target');
+    const srcId = e.dataTransfer.getData('text/plain');
+    const si = S.images.findIndex(i => i.id === srcId);
+    const di = S.images.findIndex(i => i.id === id);
+    if (si < 0 || di < 0 || si === di) return;
+    const [moved] = S.images.splice(si, 1);
+    S.images.splice(di, 0, moved);
+    rebuildGrid();
+    toast('↕️ Order updated', 'info');
+  });
+}
+
+function rebuildGrid() {
+  imagesGrid.innerHTML = '';
+  const ext = S.mode === 'png2jpg' ? 'jpg' : 'png';
+  S.images.forEach(obj => {
+    renderCard(obj, ext);
+    // Restore state
+    const nf = document.querySelector(`[data-pcid="${obj.id}"] .name-field`);
+    if (nf) nf.value = obj.name;
+    if (obj.w) {
+      const dv = document.querySelector(`[data-pcid="${obj.id}"] .dim-val`);
+      if (dv) dv.textContent = `${obj.w} × ${obj.h}`;
+    }
+    if (obj.status === 'done') restoreDone(obj);
+    if (obj.status === 'err') setChip(obj.id, 'err', '❌ Error');
+  });
+}
+
+function restoreDone(obj) {
+  setChip(obj.id, 'done', '✅ Done');
+  const outEl = $(`out-${obj.id}`);
+  if (outEl && obj.outSize != null) {
+    outEl.textContent = fmtBytes(obj.outSize);
+    outEl.className = 'meta-v ' + (obj.outSize > obj.rawSize ? 'amber' : 'green');
+  }
+  const cvtBtn = $(`cvt-${obj.id}`); if (cvtBtn) cvtBtn.textContent = '🔄 Re-convert';
+  const dlBtn  = $(`dl-${obj.id}`);  if (dlBtn)  dlBtn.classList.add('show');
+}
+
+/* ── Convert one image ──────────────────────────── */
+async function convertOne(id) {
+  const obj = getObj(id);
+  if (!obj || obj.status === 'working') return;
+
+  obj.status = 'working';
+  setChip(id, 'working', '⚡ Converting');
+  setLoader(id, true);
+
+  try {
+    const blob = await doConvert(obj);
+    obj.outBlob = blob;
+    obj.outSize = blob.size;
+    obj.status  = 'done';
+
+    // Update output size
+    const outEl = $(`out-${id}`);
+    if (outEl) {
+      outEl.textContent = fmtBytes(blob.size);
+      outEl.className   = 'meta-v ' + (blob.size > obj.rawSize ? 'amber' : 'green');
+    }
+
+    setLoader(id, false);
+    showSuccess(id);
+    setChip(id, 'done', '✅ Done');
+
+    const cvtBtn = $(`cvt-${id}`);
+    const dlBtn  = $(`dl-${id}`);
+    if (cvtBtn) cvtBtn.textContent = '🔄 Re-convert';
+    if (dlBtn)  dlBtn.classList.add('show');
+
+    refreshUI();
+    toast(`✅ "${obj.name}" converted!`, 'success');
+  } catch (err) {
+    obj.status = 'err';
+    setLoader(id, false);
+    setChip(id, 'err', '❌ Error');
+    toast(`❌ Failed: "${obj.name}"`, 'error');
+    console.error(err);
+  }
+}
+
+/* ── Canvas conversion ──────────────────────────── */
+function doConvert(obj) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        cvs.width  = img.naturalWidth;
+        cvs.height = img.naturalHeight;
+        ctx.clearRect(0, 0, cvs.width, cvs.height);
+
+        if (S.mode === 'png2jpg') {
+          // Fill background (JPG has no alpha)
+          ctx.fillStyle = S.bgColor;
+          ctx.fillRect(0, 0, cvs.width, cvs.height);
+          ctx.drawImage(img, 0, 0);
+          cvs.toBlob(b => b ? resolve(b) : reject(new Error('toBlob failed')), 'image/jpeg', 0.95);
+        } else {
+          // JPG → PNG: draw directly, preserve quality
+          ctx.drawImage(img, 0, 0);
+          cvs.toBlob(b => b ? resolve(b) : reject(new Error('toBlob failed')), 'image/png');
+        }
+      } catch (e) { reject(e); }
+    };
+    img.onerror = () => reject(new Error('Image load failed'));
+    img.src = obj.src;
+  });
+}
+
+/* ── Convert All ────────────────────────────────── */
+async function convertAll() {
+  const pending = S.images.filter(i => i.status !== 'done');
+  if (!pending.length) { toast('ℹ️ All already converted', 'info'); return; }
+
+  batchBar.classList.add('show');
+  barFill.style.width = '0%';
+  batchCountLbl.textContent = `0 / ${pending.length}`;
+
+  for (let i = 0; i < pending.length; i++) {
+    await convertOne(pending[i].id);
+    const pct = Math.round(((i + 1) / pending.length) * 100);
+    barFill.style.width = pct + '%';
+    batchCountLbl.textContent = `${i + 1} / ${pending.length}`;
+    await sleep(50);
+  }
+
+  await sleep(1200);
+  batchBar.classList.remove('show');
+  barFill.style.width = '0%';
+  toast(`🎉 Batch done! ${pending.length} file${pending.length > 1 ? 's' : ''} converted`, 'success');
+  refreshUI();
+}
+
+/* ── Download ───────────────────────────────────── */
+function dlOne(id) {
+  const obj = getObj(id);
+  if (!obj?.outBlob) return;
+  const ext = S.mode === 'png2jpg' ? 'jpg' : 'png';
+  triggerDl(obj.outBlob, (obj.name || 'image') + '.' + ext);
+  toast(`⬇️ Downloading "${obj.name}.${ext}"`, 'info');
+}
+
+async function dlAll() {
+  const done = S.images.filter(i => i.status === 'done' && i.outBlob);
+  if (!done.length) { toast('ℹ️ No converted files yet', 'info'); return; }
+  for (const obj of done) {
+    const ext = S.mode === 'png2jpg' ? 'jpg' : 'png';
+    triggerDl(obj.outBlob, (obj.name || 'image') + '.' + ext);
+    await sleep(130);
+  }
+  toast(`⬇️ Downloading ${done.length} file${done.length > 1 ? 's' : ''}`, 'success');
+}
+
+dlAllBtn.addEventListener('click', dlAll);
+
+function triggerDl(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a   = Object.assign(document.createElement('a'), { href: url, download: name });
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+/* ── Remove / Clear ─────────────────────────────── */
+function removeCard(id) {
+  const card = document.querySelector(`[data-pcid="${id}"]`);
+  if (card) {
+    card.style.transition = 'all 0.28s ease';
+    card.style.opacity = '0';
+    card.style.transform = 'scale(0.84)';
+    setTimeout(() => card.remove(), 280);
+  }
+  S.images = S.images.filter(i => i.id !== id);
+  refreshUI();
+}
+
+function clearAll(showToastMsg = true) {
+  document.querySelectorAll('.img-card').forEach(c => {
+    c.style.transition = 'all 0.22s ease';
+    c.style.opacity = '0'; c.style.transform = 'scale(0.85)';
+  });
+  setTimeout(() => { imagesGrid.innerHTML = ''; S.images = []; refreshUI(); }, 250);
+  if (showToastMsg) toast('🗑️ All cleared', 'info');
+}
+
+convertAllBtn.addEventListener('click', convertAll);
+clearAllBtn.addEventListener('click', () => clearAll());
+
+/* ── UI Helpers ─────────────────────────────────── */
+function refreshUI() {
+  const n    = S.images.length;
+  const done = S.images.filter(i => i.status === 'done').length;
+
+  filesBadge.textContent = n;
+  toolbar.classList.toggle('show', n > 0);
+  emptyState.classList.toggle('show', n === 0);
+  dlAllBtn.style.display = done > 0 ? 'inline-flex' : 'none';
+}
+
+function setChip(id, cls, label) {
+  const el = $(`chip-${id}`);
+  if (!el) return;
+  el.className = `status-chip ${cls}`;
+  el.innerHTML = `<div class="status-chip-dot"></div> ${label}`;
+}
+
+function setLoader(id, on) {
+  const el = $(`ldr-${id}`);
+  if (el) el.classList.toggle('on', on);
+}
+
+function showSuccess(id) {
+  const el = $(`sov-${id}`);
+  if (!el) return;
+  el.classList.add('on');
+  setTimeout(() => el.classList.remove('on'), 1800);
+}
+
+function getObj(id) { return S.images.find(i => i.id === id); }
+
+function fmtBytes(b) {
+  if (!b) return '—';
+  if (b < 1024) return b + ' B';
+  if (b < 1048576) return (b / 1024).toFixed(1) + ' KB';
+  return (b / 1048576).toFixed(2) + ' MB';
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+/* ── Toast ──────────────────────────────────────── */
+function toast(msg, type = 'info') {
+  const icons = { success: '✅', error: '❌', info: 'ℹ️', warn: '⚠️' };
+  const el = document.createElement('div');
+  el.className = `toast t-${type}`;
+  el.innerHTML = `<span class="toast-icon">${icons[type]||'ℹ️'}</span><span>${msg}</span>`;
+  $('toasts').appendChild(el);
+  setTimeout(() => {
+    el.classList.add('out');
+    setTimeout(() => el.remove(), 300);
+  }, 3400);
+}
+
+/* ── Init ───────────────────────────────────────── */
+refreshUI();
+// Show empty hint on load
+setTimeout(() => { if (!S.images.length) emptyState.classList.add('show'); }, 80);
+</script>
+</body>
+</html>
